@@ -32,4 +32,12 @@ public class Modalidade {
     public void setNome(String nome) {
         this.nome = nome;
     }
+
+    @Override
+    public String toString() {
+        return "Modalidade{"
+                + "idModalidade=" + idModalidade
+                + ", nome=" + nome
+                + "}";
+    }
 }

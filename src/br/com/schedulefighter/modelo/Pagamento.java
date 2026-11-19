@@ -84,4 +84,17 @@ public class Pagamento {
     public void setStatus(String status) {
         this.status = status;
     }
+
+    @Override
+    public String toString() {
+        return "Pagamento{"
+                + "idPagamento=" + idPagamento
+                + ", idAgendamento=" + idAgendamento
+                + ", valor=" + valor
+                + ", dataVencimento=" + dataVencimento
+                + ", dataPagamento=" + dataPagamento
+                + ", formaPagamento=" + formaPagamento
+                + ", status=" + status
+                + "}";
+    }
 }

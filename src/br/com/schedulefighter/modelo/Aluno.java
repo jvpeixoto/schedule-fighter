@@ -54,4 +54,14 @@ public class Aluno {
     public void setGraduacao(String graduacao) {
         this.graduacao = graduacao;
     }
+
+    @Override
+    public String toString() {
+        return "Aluno{"
+                + "idAluno=" + idAluno
+                + ", idUsuario=" + idUsuario
+                + ", dataNascimento=" + dataNascimento
+                + ", graduacao=" + graduacao
+                + "}";
+    }
 }

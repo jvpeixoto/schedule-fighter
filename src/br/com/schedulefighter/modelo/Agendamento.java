@@ -64,4 +64,15 @@ public class Agendamento {
     public void setDataReserva(LocalDateTime dataReserva) {
         this.dataReserva = dataReserva;
     }
+
+    @Override
+    public String toString() {
+        return "Agendamento{"
+                + "idAgendamento=" + idAgendamento
+                + ", idAluno=" + idAluno
+                + ", idDisponibilidade=" + idDisponibilidade
+                + ", status=" + status
+                + ", dataReserva=" + dataReserva
+                + "}";
+    }
 }

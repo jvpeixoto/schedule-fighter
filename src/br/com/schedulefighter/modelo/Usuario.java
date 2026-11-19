@@ -72,4 +72,16 @@ public class Usuario {
     public void setTipo(String tipo) {
         this.tipo = tipo;
     }
+
+    @Override
+    public String toString() {
+        return "Usuario{"
+                + "idUsuario=" + idUsuario
+                + ", nome=" + nome
+                + ", email=" + email
+                + ", senha=" + senha
+                + ", telefone=" + telefone
+                + ", tipo=" + tipo
+                + "}";
+    }
 }

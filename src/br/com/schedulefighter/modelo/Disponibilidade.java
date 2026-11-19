@@ -65,4 +65,15 @@ public class Disponibilidade {
     public void setHoraFim(LocalTime horaFim) {
         this.horaFim = horaFim;
     }
+
+    @Override
+    public String toString() {
+        return "Disponibilidade{"
+                + "idDisponibilidade=" + idDisponibilidade
+                + ", idAula=" + idAula
+                + ", data=" + data
+                + ", horaInicio=" + horaInicio
+                + ", horaFim=" + horaFim
+                + "}";
+    }
 }

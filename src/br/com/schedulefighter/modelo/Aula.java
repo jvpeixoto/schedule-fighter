@@ -102,4 +102,19 @@ public class Aula {
     public void setAtiva(boolean ativa) {
         this.ativa = ativa;
     }
+
+    @Override
+    public String toString() {
+        return "Aula{"
+                + "idAula=" + idAula
+                + ", idProfessor=" + idProfessor
+                + ", idModalidade=" + idModalidade
+                + ", titulo=" + titulo
+                + ", descricao=" + descricao
+                + ", duracaoMinutos=" + duracaoMinutos
+                + ", valor=" + valor
+                + ", maxAlunos=" + maxAlunos
+                + ", ativa=" + ativa
+                + "}";
+    }
 }

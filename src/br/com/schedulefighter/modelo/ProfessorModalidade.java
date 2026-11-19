@@ -32,4 +32,12 @@ public class ProfessorModalidade {
     public void setIdModalidade(int idModalidade) {
         this.idModalidade = idModalidade;
     }
+
+    @Override
+    public String toString() {
+        return "ProfessorModalidade{"
+                + "idProfessor=" + idProfessor
+                + ", idModalidade=" + idModalidade
+                + "}";
+    }
 }
