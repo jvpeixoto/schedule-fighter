@@ -67,6 +67,76 @@ public class DisponibilidadeDAO {
         return null;
     }
 
+    /** Altera data e horários de uma disponibilidade. */
+    public void atualizar(Disponibilidade obj) throws SQLException {
+        String sql = "UPDATE disponibilidade SET data = ?, hora_inicio = ?, hora_fim = ? "
+                + "WHERE id_disponibilidade = ?";
+        try (Connection conexao = ConexaoFactory.getConexao();
+             PreparedStatement ps = conexao.prepareStatement(sql)) {
+            ps.setObject(1, obj.getData());
+            ps.setObject(2, obj.getHoraInicio());
+            ps.setObject(3, obj.getHoraFim());
+            ps.setInt(4, obj.getIdDisponibilidade());
+            ps.executeUpdate();
+        }
+    }
+
+    /** Exclui uma disponibilidade. O banco recusa se já houver agendamentos nela. */
+    public void excluir(int id) throws SQLException {
+        String sql = "DELETE FROM disponibilidade WHERE id_disponibilidade = ?";
+        try (Connection conexao = ConexaoFactory.getConexao();
+             PreparedStatement ps = conexao.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            ps.executeUpdate();
+        }
+    }
+
+    /** Lista os horários de uma aula. */
+    public List<Disponibilidade> listarPorAula(int idAula) throws SQLException {
+        String sql = "SELECT id_disponibilidade, id_aula, data, hora_inicio, hora_fim "
+                + "FROM disponibilidade WHERE id_aula = ? ORDER BY data, hora_inicio";
+        List<Disponibilidade> lista = new ArrayList<>();
+
+        try (Connection conexao = ConexaoFactory.getConexao();
+             PreparedStatement ps = conexao.prepareStatement(sql)) {
+            ps.setInt(1, idAula);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    lista.add(montarObjeto(rs));
+                }
+            }
+        }
+        return lista;
+    }
+
+    /**
+     * Lista todos os horários das aulas de um professor (com o título da aula).
+     * Cada linha: id, título, data, hora início, hora fim.
+     */
+    public List<Object[]> listarPorProfessor(int idProfessor) throws SQLException {
+        String sql = "SELECT d.id_disponibilidade, a.titulo, d.data, d.hora_inicio, d.hora_fim "
+                + "FROM disponibilidade d JOIN aula a ON a.id_aula = d.id_aula "
+                + "WHERE a.id_professor = ? ORDER BY d.data, d.hora_inicio";
+        List<Object[]> linhas = new ArrayList<>();
+
+        try (Connection conexao = ConexaoFactory.getConexao();
+             PreparedStatement ps = conexao.prepareStatement(sql)) {
+            ps.setInt(1, idProfessor);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    linhas.add(new Object[] {
+                        rs.getInt(1),
+                        rs.getString(2),
+                        rs.getObject(3, LocalDate.class),
+                        rs.getObject(4, LocalTime.class),
+                        rs.getObject(5, LocalTime.class)
+                    });
+                }
+            }
+        }
+        return linhas;
+    }
+
     /** Converte a linha atual do ResultSet em um objeto Java. */
     private Disponibilidade montarObjeto(ResultSet rs) throws SQLException {
         Disponibilidade obj = new Disponibilidade();

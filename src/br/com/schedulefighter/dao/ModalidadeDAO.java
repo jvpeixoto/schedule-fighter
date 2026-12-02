@@ -62,6 +62,27 @@ public class ModalidadeDAO {
         return null;
     }
 
+    /** Altera o nome de uma modalidade. */
+    public void atualizar(Modalidade obj) throws SQLException {
+        String sql = "UPDATE modalidade SET nome = ? WHERE id_modalidade = ?";
+        try (Connection conexao = ConexaoFactory.getConexao();
+             PreparedStatement ps = conexao.prepareStatement(sql)) {
+            ps.setString(1, obj.getNome());
+            ps.setInt(2, obj.getIdModalidade());
+            ps.executeUpdate();
+        }
+    }
+
+    /** Exclui uma modalidade pelo id. */
+    public void excluir(int id) throws SQLException {
+        String sql = "DELETE FROM modalidade WHERE id_modalidade = ?";
+        try (Connection conexao = ConexaoFactory.getConexao();
+             PreparedStatement ps = conexao.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            ps.executeUpdate();
+        }
+    }
+
     /** Converte a linha atual do ResultSet em um objeto Java. */
     private Modalidade montarObjeto(ResultSet rs) throws SQLException {
         Modalidade obj = new Modalidade();

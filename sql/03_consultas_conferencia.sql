@@ -1,3 +1,4 @@
+
 -- Schedule Fighter - Entrega 3
 -- Consultas para conferir no pgAdmin o que a demonstração em Java inseriu.
 

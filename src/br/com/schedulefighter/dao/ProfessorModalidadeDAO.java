@@ -6,6 +6,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import br.com.schedulefighter.modelo.Modalidade;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,6 +37,36 @@ public class ProfessorModalidadeDAO {
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 lista.add(montarObjeto(rs));
+            }
+        }
+        return lista;
+    }
+
+    /** Remove uma modalidade da lista do professor. */
+    public void excluir(int idProfessor, int idModalidade) throws SQLException {
+        String sql = "DELETE FROM professor_modalidade WHERE id_professor = ? AND id_modalidade = ?";
+        try (Connection conexao = ConexaoFactory.getConexao();
+             PreparedStatement ps = conexao.prepareStatement(sql)) {
+            ps.setInt(1, idProfessor);
+            ps.setInt(2, idModalidade);
+            ps.executeUpdate();
+        }
+    }
+
+    /** Lista as modalidades que um professor leciona. */
+    public List<Modalidade> listarModalidades(int idProfessor) throws SQLException {
+        String sql = "SELECT m.id_modalidade, m.nome FROM modalidade m "
+                + "JOIN professor_modalidade pm ON pm.id_modalidade = m.id_modalidade "
+                + "WHERE pm.id_professor = ? ORDER BY m.nome";
+        List<Modalidade> lista = new ArrayList<>();
+
+        try (Connection conexao = ConexaoFactory.getConexao();
+             PreparedStatement ps = conexao.prepareStatement(sql)) {
+            ps.setInt(1, idProfessor);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    lista.add(new Modalidade(rs.getInt("id_modalidade"), rs.getString("nome")));
+                }
             }
         }
         return lista;

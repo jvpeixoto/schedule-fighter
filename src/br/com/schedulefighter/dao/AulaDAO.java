@@ -69,6 +69,43 @@ public class AulaDAO {
         return null;
     }
 
+    /** Altera os dados de uma aula (o professor da aula não muda). */
+    public void atualizar(Aula obj) throws SQLException {
+        String sql = "UPDATE aula SET id_modalidade = ?, titulo = ?, descricao = ?, "
+                + "duracao_minutos = ?, valor = ?, max_alunos = ?, ativa = ? WHERE id_aula = ?";
+        try (Connection conexao = ConexaoFactory.getConexao();
+             PreparedStatement ps = conexao.prepareStatement(sql)) {
+            ps.setInt(1, obj.getIdModalidade());
+            ps.setString(2, obj.getTitulo());
+            ps.setString(3, obj.getDescricao());
+            ps.setInt(4, obj.getDuracaoMinutos());
+            ps.setDouble(5, obj.getValor());
+            ps.setInt(6, obj.getMaxAlunos());
+            ps.setBoolean(7, obj.isAtiva());
+            ps.setInt(8, obj.getIdAula());
+            ps.executeUpdate();
+        }
+    }
+
+    /** Lista as aulas de um professor. */
+    public List<Aula> listarPorProfessor(int idProfessor) throws SQLException {
+        String sql = "SELECT id_aula, id_professor, id_modalidade, titulo, descricao, "
+                + "duracao_minutos, valor, max_alunos, ativa "
+                + "FROM aula WHERE id_professor = ? ORDER BY id_aula";
+        List<Aula> lista = new ArrayList<>();
+
+        try (Connection conexao = ConexaoFactory.getConexao();
+             PreparedStatement ps = conexao.prepareStatement(sql)) {
+            ps.setInt(1, idProfessor);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    lista.add(montarObjeto(rs));
+                }
+            }
+        }
+        return lista;
+    }
+
     /** Converte a linha atual do ResultSet em um objeto Java. */
     private Aula montarObjeto(ResultSet rs) throws SQLException {
         Aula obj = new Aula();

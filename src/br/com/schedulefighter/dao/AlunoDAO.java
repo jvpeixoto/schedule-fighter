@@ -70,6 +70,21 @@ public class AlunoDAO {
         return null;
     }
 
+    /** Consulta o aluno ligado a um usuário. Devolve null se não existir. */
+    public Aluno buscarPorIdUsuario(int idUsuario) throws SQLException {
+        String sql = "SELECT id_aluno, id_usuario, data_nascimento, graduacao FROM aluno WHERE id_usuario = ?";
+        try (Connection conexao = ConexaoFactory.getConexao();
+             PreparedStatement ps = conexao.prepareStatement(sql)) {
+            ps.setInt(1, idUsuario);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return montarObjeto(rs);
+                }
+            }
+        }
+        return null;
+    }
+
     /** Converte a linha atual do ResultSet em um objeto Java. */
     private Aluno montarObjeto(ResultSet rs) throws SQLException {
         Aluno obj = new Aluno();

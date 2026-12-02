@@ -6,6 +6,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import br.com.schedulefighter.excecao.RegraNegocioException;
 import java.sql.Types;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -71,6 +72,77 @@ public class PagamentoDAO {
             }
         }
         return null;
+    }
+
+    /**
+     * Registra o pagamento de um agendamento: marca o pagamento como PAGO
+     * (com a data de hoje e a forma escolhida) e confirma o agendamento.
+     */
+    public void registrarPagamento(int idAgendamento, String forma)
+            throws SQLException, RegraNegocioException {
+
+        String sqlPagamento = "UPDATE pagamento SET status = 'PAGO', data_pagamento = CURRENT_DATE, "
+                + "forma_pagamento = ? WHERE id_agendamento = ? AND status = 'PENDENTE'";
+        String sqlAgendamento = "UPDATE agendamento SET status = 'CONFIRMADO' "
+                + "WHERE id_agendamento = ? AND status = 'PENDENTE'";
+
+        try (Connection conexao = ConexaoFactory.getConexao()) {
+            conexao.setAutoCommit(false);
+            try {
+                int alterados;
+                try (PreparedStatement ps = conexao.prepareStatement(sqlPagamento)) {
+                    ps.setString(1, forma);
+                    ps.setInt(2, idAgendamento);
+                    alterados = ps.executeUpdate();
+                }
+                if (alterados == 0) {
+                    throw new RegraNegocioException("Este pagamento já foi registrado ou foi cancelado.");
+                }
+                try (PreparedStatement ps = conexao.prepareStatement(sqlAgendamento)) {
+                    ps.setInt(1, idAgendamento);
+                    ps.executeUpdate();
+                }
+                conexao.commit();
+            } catch (SQLException | RegraNegocioException e) {
+                conexao.rollback();
+                throw e;
+            }
+        }
+    }
+
+    /**
+     * Todos os pagamentos com o nome do aluno e o título da aula (visão do administrador).
+     * Cada linha: id, aluno, aula, valor, vencimento, pago em, forma, status.
+     */
+    public List<Object[]> listarResumo() throws SQLException {
+        String sql = "SELECT pg.id_pagamento, u.nome, a.titulo, pg.valor, pg.data_vencimento, "
+                + "pg.data_pagamento, pg.forma_pagamento, pg.status "
+                + "FROM pagamento pg "
+                + "JOIN agendamento ag ON ag.id_agendamento = pg.id_agendamento "
+                + "JOIN aluno al ON al.id_aluno = ag.id_aluno "
+                + "JOIN usuario u ON u.id_usuario = al.id_usuario "
+                + "JOIN disponibilidade d ON d.id_disponibilidade = ag.id_disponibilidade "
+                + "JOIN aula a ON a.id_aula = d.id_aula "
+                + "ORDER BY pg.id_pagamento DESC";
+        List<Object[]> linhas = new ArrayList<>();
+
+        try (Connection conexao = ConexaoFactory.getConexao();
+             PreparedStatement ps = conexao.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                linhas.add(new Object[] {
+                    rs.getInt(1),
+                    rs.getString(2),
+                    rs.getString(3),
+                    rs.getDouble(4),
+                    rs.getObject(5, LocalDate.class),
+                    rs.getObject(6, LocalDate.class),
+                    rs.getString(7),
+                    rs.getString(8)
+                });
+            }
+        }
+        return linhas;
     }
 
     /** Converte a linha atual do ResultSet em um objeto Java. */

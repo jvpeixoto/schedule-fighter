@@ -64,6 +64,33 @@ public class ProfessorDAO {
         return null;
     }
 
+    /** Consulta o professor ligado a um usuário. Devolve null se não existir. */
+    public Professor buscarPorIdUsuario(int idUsuario) throws SQLException {
+        String sql = "SELECT id_professor, id_usuario, biografia, graduacao FROM professor WHERE id_usuario = ?";
+        try (Connection conexao = ConexaoFactory.getConexao();
+             PreparedStatement ps = conexao.prepareStatement(sql)) {
+            ps.setInt(1, idUsuario);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return montarObjeto(rs);
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Altera biografia e graduação do professor. */
+    public void atualizar(Professor obj) throws SQLException {
+        String sql = "UPDATE professor SET biografia = ?, graduacao = ? WHERE id_professor = ?";
+        try (Connection conexao = ConexaoFactory.getConexao();
+             PreparedStatement ps = conexao.prepareStatement(sql)) {
+            ps.setString(1, obj.getBiografia());
+            ps.setString(2, obj.getGraduacao());
+            ps.setInt(3, obj.getIdProfessor());
+            ps.executeUpdate();
+        }
+    }
+
     /** Converte a linha atual do ResultSet em um objeto Java. */
     private Professor montarObjeto(ResultSet rs) throws SQLException {
         Professor obj = new Professor();
